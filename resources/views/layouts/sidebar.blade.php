@@ -27,7 +27,7 @@
             </a>
         </li>
 
-        @if(Auth::user()->role == 'administrator')
+        @if(Auth::check() && Auth::user()->role == 'administrator')
 
         <li>
             <a href="{{ route('user.index') }}"

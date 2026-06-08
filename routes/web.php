@@ -4,7 +4,15 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\TagihanController;
 
+/*
+|--------------------------------------------------------------------------
+| AUTH
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/login', [
     AuthController::class,
@@ -16,7 +24,13 @@ Route::post('/login', [
     'authenticate'
 ]);
 
-Route::middleware('auth')->group(function(){
+/*
+|--------------------------------------------------------------------------
+| PROTECTED ROUTES
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [
         DashboardController::class,
@@ -28,21 +42,18 @@ Route::middleware('auth')->group(function(){
         'logout'
     ])->name('logout');
 
+    Route::resource('user', UserController::class);
+
+    Route::resource('pelanggan', PelangganController::class);
+
+    Route::resource('tagihan', TagihanController::class);
+
 });
 
+/*
+|--------------------------------------------------------------------------
+| REDIRECT
+|--------------------------------------------------------------------------
+*/
+
 Route::redirect('/', '/login');
-Route::get('/dashboard', function () {
-    return view('dashboard.index');
-})->name('dashboard');
-
-Route::get('/user', function () {
-    return "Halaman User";
-})->name('user.index');
-
-Route::get('/pelanggan', function () {
-    return "Halaman Pelanggan";
-})->name('pelanggan.index');
-
-Route::get('/tagihan', function () {
-    return "Halaman Tagihan";
-})->name('tagihan.index');

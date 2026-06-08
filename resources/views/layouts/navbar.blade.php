@@ -6,18 +6,18 @@
 
         <div class="profile-avatar">
 
-            {{ strtoupper(substr(Auth::user()->nama,0,1)) }}
+            {{ auth()->check() ? strtoupper(substr(auth()->user()->nama,0,1)) : 'G' }}
 
         </div>
 
         <div class="profile-info">
 
             <div class="profile-name">
-                {{ Auth::user()->nama }}
+                {{ auth()->user()->nama ?? 'Guest' }}
             </div>
 
             <div class="profile-role">
-                {{ ucfirst(Auth::user()->role) }}
+                {{ auth()->user() ? ucfirst(auth()->user()->role) : '-' }}
             </div>
 
         </div>
