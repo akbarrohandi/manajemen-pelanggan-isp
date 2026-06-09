@@ -9,7 +9,7 @@ class PelangganController extends Controller
 {
     public function index()
     {
-        $pelanggan = Pelanggan::latest()->paginate(1);
+        $pelanggan = Pelanggan::latest()->paginate(10);
 
         return view(
             'pelanggan.index',
@@ -19,26 +19,40 @@ class PelangganController extends Controller
 
     public function create()
     {
+        if (auth()->user()->role != 'administrator') {
+            abort(403);
+        }
+
         return view('pelanggan.create');
     }
 
     public function store(Request $request)
     {
+        if (auth()->user()->role != 'administrator') {
+            abort(403);
+        }
+
         $request->validate([
-
-            'nama_pelanggan' => 'required',
-            'nomor_telepon' => 'required',
-            'alamat' => 'required',
-            'paket_internet' => 'required',
-            'harga_paket' => 'required'
-
+            'nama_pelanggan'   => 'required',
+            'nomor_telepon'    => 'required',
+            'alamat'           => 'required',
+            'paket_internet'   => 'required',
+            'harga_paket'      => 'required|numeric',
+            'status_pelanggan' => 'required'
         ]);
 
-        Pelanggan::create($request->all());
+        Pelanggan::create([
+            'nama_pelanggan'   => $request->nama_pelanggan,
+            'nomor_telepon'    => $request->nomor_telepon,
+            'alamat'           => $request->alamat,
+            'paket_internet'   => $request->paket_internet,
+            'harga_paket'      => $request->harga_paket,
+            'status_pelanggan' => $request->status_pelanggan
+        ]);
 
         return redirect()
             ->route('pelanggan.index')
-            ->with('success','Pelanggan berhasil ditambahkan');
+            ->with('success', 'Pelanggan berhasil ditambahkan');
     }
 
     public function edit($id)
@@ -51,23 +65,45 @@ class PelangganController extends Controller
         );
     }
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
+        $request->validate([
+            'nama_pelanggan'   => 'required',
+            'nomor_telepon'    => 'required',
+            'alamat'           => 'required',
+            'paket_internet'   => 'required',
+            'harga_paket'      => 'required|numeric',
+            'status_pelanggan' => 'required'
+        ]);
+
         $pelanggan = Pelanggan::findOrFail($id);
 
-        $pelanggan->update($request->all());
+        $pelanggan->update([
+            'nama_pelanggan'   => $request->nama_pelanggan,
+            'nomor_telepon'    => $request->nomor_telepon,
+            'alamat'           => $request->alamat,
+            'paket_internet'   => $request->paket_internet,
+            'harga_paket'      => $request->harga_paket,
+            'status_pelanggan' => $request->status_pelanggan
+        ]);
 
         return redirect()
             ->route('pelanggan.index')
-            ->with('success','Data berhasil diperbarui');
+            ->with('success', 'Data berhasil diperbarui');
     }
 
     public function destroy($id)
     {
-        Pelanggan::findOrFail($id)->delete();
+        if (auth()->user()->role != 'administrator') {
+            abort(403);
+        }
+
+        $pelanggan = Pelanggan::findOrFail($id);
+
+        $pelanggan->delete();
 
         return redirect()
             ->route('pelanggan.index')
-            ->with('success','Data berhasil dihapus');
+            ->with('success', 'Data berhasil dihapus');
     }
 }

@@ -213,19 +213,13 @@ document.addEventListener("DOMContentLoaded", function(){
 
         data: {
 
-            labels: [
-                'Jan','Feb','Mar','Apr','Mei','Jun',
-                'Jul','Agu','Sep','Okt','Nov','Des'
-            ],
+            labels: @json($labels),
 
             datasets: [{
 
                 label: 'Jumlah Tagihan',
 
-                data: [
-                    28,32,26,35,40,38,
-                    42,36,45,50,47,55
-                ],
+                data: @json($data),
 
                 borderColor:'#121B6B',
 
@@ -245,7 +239,19 @@ document.addEventListener("DOMContentLoaded", function(){
 
             responsive:true,
 
-            maintainAspectRatio:false
+            maintainAspectRatio:false,
+
+            plugins:{
+                legend:{
+                    display:true
+                }
+            },
+
+            scales:{
+                y:{
+                    beginAtZero:true
+                }
+            }
 
         }
 

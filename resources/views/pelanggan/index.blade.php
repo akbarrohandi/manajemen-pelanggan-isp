@@ -5,11 +5,18 @@
 <div class="page-header d-flex justify-content-between align-items-center mb-4">
 
     <div>
-        <h2 class="page-title">Data Pelanggan</h2>
+
+        <h2 class="page-title">
+            Data Pelanggan
+        </h2>
+
         <p class="page-subtitle mb-0">
             Kelola seluruh data pelanggan ISP.
         </p>
+
     </div>
+
+    @if(Auth::user()->role == 'administrator')
 
     <a href="{{ route('pelanggan.create') }}"
        class="btn btn-primary">
@@ -19,13 +26,19 @@
 
     </a>
 
+    @endif
+
 </div>
 
 @if(session('success'))
 
-<div class="alert alert-success">
+<div class="alert alert-success alert-dismissible fade show">
 
     {{ session('success') }}
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"></button>
 
 </div>
 
@@ -35,9 +48,34 @@
 
     <div class="card-body">
 
+        <!-- SEARCH -->
+
+        <div class="row mb-4">
+
+            <div class="col-md-4">
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="form-control"
+                        placeholder="Cari pelanggan...">
+
+                </div>
+
+            </div>
+
+        </div>
+
         <div class="table-responsive">
 
-            <table class="table align-middle">
+            <table class="table align-middle table-hover"
+                   id="pelangganTable">
 
                 <thead>
 
@@ -112,6 +150,8 @@
 
                             </a>
 
+                            @if(Auth::user()->role == 'administrator')
+
                             <form
                                 action="{{ route('pelanggan.destroy',$item->id) }}"
                                 method="POST"
@@ -131,6 +171,8 @@
 
                             </form>
 
+                            @endif
+
                         </td>
 
                     </tr>
@@ -139,7 +181,7 @@
 
                     <tr>
 
-                        <td colspan="7" class="text-center">
+                        <td colspan="7" class="text-center py-4">
 
                             Belum ada data pelanggan
 
@@ -166,3 +208,43 @@
 </div>
 
 @endsection
+
+@push('scripts')
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function(){
+
+    const searchInput =
+        document.getElementById('searchInput');
+
+    const table =
+        document.getElementById('pelangganTable');
+
+    searchInput.addEventListener('keyup', function(){
+
+        const keyword =
+            this.value.toLowerCase();
+
+        const rows =
+            table.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+
+            const text =
+                row.textContent.toLowerCase();
+
+            row.style.display =
+                text.includes(keyword)
+                ? ''
+                : 'none';
+
+        });
+
+    });
+
+});
+
+</script>
+
+@endpush

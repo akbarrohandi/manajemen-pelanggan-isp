@@ -16,6 +16,8 @@
 
     </div>
 
+    @if(Auth::user()->role == 'administrator')
+
     <a href="{{ route('tagihan.create') }}"
        class="btn btn-primary-custom">
 
@@ -24,13 +26,19 @@
 
     </a>
 
+    @endif
+
 </div>
 
 @if(session('success'))
 
-<div class="alert alert-success">
+<div class="alert alert-success alert-dismissible fade show">
 
     {{ session('success') }}
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"></button>
 
 </div>
 
@@ -38,9 +46,26 @@
 
 <div class="table-card">
 
+    <!-- SEARCH -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+
+            <input
+                type="text"
+                id="searchInput"
+                class="form-control"
+                placeholder="Cari pelanggan...">
+
+        </div>
+
+    </div>
+
     <div class="table-responsive">
 
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle"
+               id="tagihanTable">
 
             <thead>
 
@@ -50,7 +75,7 @@
                     <th>Pelanggan</th>
                     <th>Bulan</th>
                     <th>Tahun</th>
-                    <th>Jumlah</th>
+                    <th>Jumlah Tagihan</th>
                     <th>Jatuh Tempo</th>
                     <th>Status</th>
                     <th width="150">Aksi</th>
@@ -70,7 +95,7 @@
                     </td>
 
                     <td>
-                        {{ $item->pelanggan->nama_pelanggan }}
+                        {{ $item->pelanggan->nama_pelanggan ?? '-' }}
                     </td>
 
                     <td>
@@ -113,6 +138,8 @@
 
                     <td>
 
+                        <!-- EDIT -->
+
                         <a href="{{ route('tagihan.edit',$item->id) }}"
                            class="btn btn-warning btn-sm">
 
@@ -120,10 +147,13 @@
 
                         </a>
 
-                        <form
-                            action="{{ route('tagihan.destroy',$item->id) }}"
-                            method="POST"
-                            class="d-inline">
+                        <!-- DELETE ADMIN ONLY -->
+
+                        @if(Auth::user()->role == 'administrator')
+
+                        <form action="{{ route('tagihan.destroy',$item->id) }}"
+                              method="POST"
+                              class="d-inline">
 
                             @csrf
                             @method('DELETE')
@@ -139,6 +169,8 @@
 
                         </form>
 
+                        @endif
+
                     </td>
 
                 </tr>
@@ -147,7 +179,8 @@
 
                 <tr>
 
-                    <td colspan="8" class="text-center">
+                    <td colspan="8"
+                        class="text-center py-4">
 
                         Belum ada data tagihan
 
@@ -163,7 +196,7 @@
 
     </div>
 
-    <div class="mt-3">
+    <div class="mt-4">
 
         {{ $tagihan->links() }}
 
@@ -172,3 +205,43 @@
 </div>
 
 @endsection
+
+@push('scripts')
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function(){
+
+    const searchInput =
+        document.getElementById('searchInput');
+
+    const table =
+        document.getElementById('tagihanTable');
+
+    searchInput.addEventListener('keyup', function(){
+
+        const keyword =
+            this.value.toLowerCase();
+
+        const rows =
+            table.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+
+            const text =
+                row.textContent.toLowerCase();
+
+            row.style.display =
+                text.includes(keyword)
+                ? ''
+                : 'none';
+
+        });
+
+    });
+
+});
+
+</script>
+
+@endpush
